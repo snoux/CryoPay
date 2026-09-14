@@ -1,8 +1,40 @@
+# macOS
 .DS_Store
-/.build
-/Packages
-xcuserdata/
+
+# Swift Package Manager 生成物与本地工作区
+/.build/
+/.swiftpm/
+/Packages/
+
+# Xcode 本地状态与构建产物
 DerivedData/
-.swiftpm/configuration/registries.json
-.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+*.moved-aside
+.xcode.env.local
+
+# 编辑器本地配置
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 日志与临时文件
+*.log
+*.tmp
+*.temp
+
+# 本地网络和环境配置
 .netrc
+.env
+.env.*
+!.env.example
+
+# 签名证书、私钥和描述文件
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision

@@ -5,18 +5,35 @@ import PackageDescription
 
 let package = Package(
     name: "ApplePayKit",
+    platforms: [
+        .iOS(.v16),
+        .macOS(.v11)
+    ],
     products: [
-        // Products define the executables and libraries a package produces, making them visible to other packages.
         .library(
             name: "ApplePayKit",
             targets: ["ApplePayKit"]
         ),
+        .library(
+            name: "ApplePayKitSwiftUI",
+            targets: ["ApplePayKitSwiftUI"]
+        ),
+        .library(
+            name: "ApplePayKitUIKit",
+            targets: ["ApplePayKitUIKit"]
+        ),
     ],
     targets: [
-        // Targets are the basic building blocks of a package, defining a module or a test suite.
-        // Targets can depend on other targets in this package and products from dependencies.
         .target(
             name: "ApplePayKit"
+        ),
+        .target(
+            name: "ApplePayKitSwiftUI",
+            dependencies: ["ApplePayKit"]
+        ),
+        .target(
+            name: "ApplePayKitUIKit",
+            dependencies: ["ApplePayKit"]
         ),
         .testTarget(
             name: "ApplePayKitTests",

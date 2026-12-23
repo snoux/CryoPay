@@ -4,40 +4,40 @@
 import PackageDescription
 
 let package = Package(
-    name: "ApplePayKit",
+    name: "CryoPay",
     platforms: [
         .iOS(.v16),
         .macOS(.v11)
     ],
     products: [
         .library(
-            name: "ApplePayKit",
-            targets: ["ApplePayKit"]
+            name: "CryoPay",
+            targets: ["CryoPay"]
         ),
         .library(
-            name: "ApplePayKitSwiftUI",
-            targets: ["ApplePayKitSwiftUI"]
+            name: "CryoPaySwiftUI",
+            targets: ["CryoPaySwiftUI"]
         ),
         .library(
-            name: "ApplePayKitUIKit",
-            targets: ["ApplePayKitUIKit"]
+            name: "CryoPayUIKit",
+            targets: ["CryoPayUIKit"]
         ),
     ],
     targets: [
         .target(
-            name: "ApplePayKit"
+            name: "CryoPay"
         ),
         .target(
-            name: "ApplePayKitSwiftUI",
-            dependencies: ["ApplePayKit"]
+            name: "CryoPaySwiftUI",
+            dependencies: ["CryoPay"]
         ),
         .target(
-            name: "ApplePayKitUIKit",
-            dependencies: ["ApplePayKit"]
+            name: "CryoPayUIKit",
+            dependencies: ["CryoPay"]
         ),
         .testTarget(
-            name: "ApplePayKitTests",
-            dependencies: ["ApplePayKit"]
+            name: "CryoPayTests",
+            dependencies: ["CryoPay"]
         ),
     ],
     swiftLanguageModes: [.v6]

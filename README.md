@@ -1,14 +1,14 @@
-# ApplePayKit
+# CryoPay
 
-ApplePayKit 是一个面向 iOS 16+ 的轻量 Apple Pay Swift Package。它负责构建支付请求、检查设备能力、展示系统支付面板，并把支付令牌交给你的服务端授权逻辑。
+CryoPay 是一个面向 iOS 16+ 的轻量 Apple Pay Swift Package。它负责构建支付请求、检查设备能力、展示系统支付面板，并把支付令牌交给你的服务端授权逻辑。
 
 核心业务与视图组件分为三个独立模块：
 
-- `ApplePayKit`：配置、请求构建、能力检查和授权流程。
-- `ApplePayKitSwiftUI`：基于官方 `PayWithApplePayButton` 的可选 SwiftUI 按钮。
-- `ApplePayKitUIKit`：基于官方 `PKPaymentButton` 的可选 UIKit 按钮。
+- `CryoPay`：配置、请求构建、能力检查和授权流程。
+- `CryoPaySwiftUI`：基于官方 `PayWithApplePayButton` 的可选 SwiftUI 按钮。
+- `CryoPayUIKit`：基于官方 `PKPaymentButton` 的可选 UIKit 按钮。
 
-只想使用自己的支付按钮时，仅引入 `ApplePayKit` 即可。
+只想使用自己的支付按钮时，仅引入 `CryoPay` 即可。
 
 ## 接入前准备
 
@@ -25,7 +25,7 @@ ApplePayKit 是一个面向 iOS 16+ 的轻量 Apple Pay Swift Package。它负�
 
 ```swift
 import Foundation
-import ApplePayKit
+import CryoPay
 import PassKit
 
 @MainActor
@@ -71,14 +71,14 @@ final class CheckoutService {
 
 ## 支付按钮
 
-ApplePayKit 不限制支付入口。无论使用哪种按钮，都只需在点击事件中调用上面的 `CheckoutService.pay()`。
+CryoPay 不限制支付入口。无论使用哪种按钮，都只需在点击事件中调用上面的 `CheckoutService.pay()`。
 
 ### SwiftUI
 
-SwiftUI 项目添加 `ApplePayKitSwiftUI` 产品，然后使用封装后的官方按钮：
+SwiftUI 项目添加 `CryoPaySwiftUI` 产品，然后使用封装后的官方按钮：
 
 ```swift
-import ApplePayKitSwiftUI
+import CryoPaySwiftUI
 import PassKit
 import SwiftUI
 
@@ -90,10 +90,10 @@ ApplePayButton(.buy, style: .black) {
 
 ### UIKit
 
-UIKit 项目添加 `ApplePayKitUIKit` 产品，然后使用封装后的官方按钮：
+UIKit 项目添加 `CryoPayUIKit` 产品，然后使用封装后的官方按钮：
 
 ```swift
-import ApplePayKitUIKit
+import CryoPayUIKit
 import UIKit
 
 final class CheckoutViewController: UIViewController {
@@ -114,14 +114,14 @@ final class CheckoutViewController: UIViewController {
 已有按钮、订单列表或统一收银台也可以直接触发业务层：
 
 ```swift
-import ApplePayKit
+import CryoPay
 
 Button("确认支付") {
     checkoutService.pay()
 }
 ```
 
-如果按钮明确用于 Apple Pay，应遵循 Apple Pay 按钮的品牌与界面规范；自定义入口不会改变 ApplePayKit 的支付处理方式。
+如果按钮明确用于 Apple Pay，应遵循 Apple Pay 按钮的品牌与界面规范；自定义入口不会改变 CryoPay 的支付处理方式。
 
 ## 可用性检查
 

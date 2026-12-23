@@ -1,9 +1,9 @@
 import Foundation
 import PassKit
 import XCTest
-@testable import ApplePayKit
+@testable import CryoPay
 
-final class ApplePayKitTests: XCTestCase {
+final class CryoPayTests: XCTestCase {
     func testRequestContainsConfigurationAndSummaryItems() throws {
         let builder = ApplePayRequestBuilder(configuration: makeConfiguration())
         let request = try builder.makeRequest(

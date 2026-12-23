@@ -1,5 +1,5 @@
 #if os(iOS)
-import ApplePayKit
+import CryoPay
 import PassKit
 import SwiftUI
 

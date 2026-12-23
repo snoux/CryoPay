@@ -1,5 +1,5 @@
 #if canImport(UIKit)
-import ApplePayKit
+import CryoPay
 import PassKit
 import UIKit
 

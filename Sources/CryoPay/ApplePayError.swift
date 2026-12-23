@@ -1,6 +1,6 @@
 import Foundation
 
-/// ApplePayKit 在构建或执行支付流程时可能产生的错误。
+/// CryoPay 在构建或执行支付流程时可能产生的错误。
 public enum ApplePayError: Error {
     /// 配置不符合 Apple Pay 要求。
     case invalidConfiguration(String)

@@ -10,12 +10,23 @@ CryoPay 是一个面向 iOS 16+ 的轻量 Apple Pay Swift Package。它负责构
 
 只想使用自己的支付按钮时，仅引入 `CryoPay` 即可。
 
+## 安装
+
+在 Xcode 中选择 **File → Add Package Dependencies…**，输入 [https://github.com/snoux/CryoPay.git](https://github.com/snoux/CryoPay.git)，选择从 `1.0.0` 开始的兼容版本。
+
+如果使用 `Package.swift`，在 `dependencies` 中添加：
+
+```swift
+.package(url: "https://github.com/snoux/CryoPay.git", from: "1.0.0")
+```
+
+为应用目标添加 `CryoPay`，需要官方支付按钮时再添加 `CryoPaySwiftUI` 或 `CryoPayUIKit`。
+
 ## 接入前准备
 
 1. 在 Apple Developer 后台创建 Merchant ID 和支付处理证书。
 2. 在 App Target 的 **Signing & Capabilities** 中添加 **Apple Pay**，勾选同一个 Merchant ID。
 3. 在支付服务商或自有服务端完成 Apple Pay 证书与令牌处理配置。
-4. 将本仓库作为 Swift Package 添加到项目，并按界面技术选择核心及视图产品。
 
 > Apple Pay 返回的支付令牌必须发送到可信服务端或支付服务商处理。不要仅凭客户端回调发货，也不要把证书私钥放进 App。
 

@@ -1,3 +1,5 @@
+![CryoPay — NATIVE APPLE PAY SDK](./assets/cover.svg)
+
 # CryoPay
 
 CryoPay 是一个面向 iOS 16+ 的轻量 Apple Pay Swift Package。它负责构建支付请求、检查设备能力、展示系统支付面板，并把支付令牌交给你的服务端授权逻辑。

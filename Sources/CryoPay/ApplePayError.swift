@@ -1,34 +1,34 @@
 import Foundation
 
-/// CryoPay 在构建或执行支付流程时可能产生的错误。
+/// 请求构建或面板流程中的错误。 Request construction and payment sheet errors.
 public enum ApplePayError: Error {
-    /// 配置不符合 Apple Pay 要求。
+    /// 附带商户配置未通过校验的原因。 Carries the invalid merchant setting and reason.
     case invalidConfiguration(String)
 
-    /// 支付明细不符合 Apple Pay 要求。
+    /// 附带金额或标签校验失败的原因。 Carries the reason an amount or label failed validation.
     case invalidPaymentSummary(String)
 
-    /// 当前设备或系统环境不支持 Apple Pay。
+    /// 设备或系统不允许 Apple Pay。 Apple Pay is unavailable on this device.
     case applePayUnavailable
 
-    /// 钱包中没有符合商户配置的银行卡。
+    /// 钱包中没有匹配的卡。 No Wallet card matches the request.
     case supportedCardUnavailable
 
-    /// 当前客户端已经有一个正在进行的支付。
+    /// 同一客户端仍在处理上一笔。 This client is still handling another payment.
     case paymentInProgress
 
-    /// 系统未能展示 Apple Pay 支付面板。
+    /// 系统未能展示面板，通过异步回调返回。 The sheet failed to open, reported asynchronously.
     case presentationFailed
 
-    /// 用户取消了支付。
+    /// 用户或应用取消流程，不能据此判断扣款状态。 User or app cancellation does not establish charge status.
     case cancelled
 
-    /// 支付服务端或支付服务商拒绝了授权。
+    /// 授权未成功，附带上次失败的错误列表，可能为空。 Last unsuccessful authorization errors, possibly empty.
     case authorizationFailed([Error])
 }
 
 extension ApplePayError: LocalizedError {
-    /// 适合直接展示或记录的中文错误说明。
+    /// 优先使用首个授权错误的本地描述，其他情况使用中文。 Uses the first localized authorization error if present, otherwise Chinese text.
     public var errorDescription: String? {
         switch self {
         case let .invalidConfiguration(reason):

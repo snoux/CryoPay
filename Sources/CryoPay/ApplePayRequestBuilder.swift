@@ -1,26 +1,26 @@
 import Foundation
 import PassKit
 
-/// 根据商户配置构建系统 `PKPaymentRequest`。
+/// 无需展示面板即可构建请求。 Builds PassKit requests independently of presentation.
 public struct ApplePayRequestBuilder {
-    /// 当前使用的商户配置。
+    /// 构建请求所用的商户设置。 Merchant settings used to build requests.
     public let configuration: ApplePayConfiguration
 
-    /// 创建支付请求构建器。
-    /// - Parameter configuration: 商户与支付能力配置。
+    /// 创建构建器。 Creates a request builder.
+    /// - Parameter configuration: 供各次请求复用的设置。 Settings shared by subsequent requests.
     public init(configuration: ApplePayConfiguration) {
         self.configuration = configuration
     }
 
-    /// 构建一次性付款请求。
+    /// 构建一次性付款请求，不展示面板。 Builds a one-time request without presenting it.
     /// - Parameters:
-    ///   - items: 商品、折扣、税费等明细，可为空。
-    ///   - total: 最终应付金额。Apple Pay 要求它显示在所有明细的最后一行。
-    ///   - shippingMethods: 可选配送方式。
-    ///   - shippingType: 配送类型。
-    ///   - applicationData: 商户自定义数据；系统会将其哈希后写入支付令牌。
-    /// - Returns: 可直接交给 `ApplePayClient` 的系统支付请求。
-    /// - Throws: 配置或支付明细无效时抛出 `ApplePayError`。
+    ///   - items: 商品、折扣或税费，可省略。 Optional goods, discounts or taxes.
+    ///   - total: 最后一行的商户名和非负确定金额，由调用方计算。 Merchant and final nonnegative total calculated by the caller.
+    ///   - shippingMethods: 可选配送方案及费用。 Delivery options and their prices.
+    ///   - shippingType: 面板显示的配送或取货类型。 Delivery or pickup terminology for the sheet.
+    ///   - applicationData: 可选订单关联数据。 Optional data linking the request to an order.
+    /// - Returns: 可继续修改的系统请求。 A customizable PassKit request.
+    /// - Throws: 配置或金额行无效时抛出 ApplePayError。 ApplePayError for invalid settings or summary rows.
     public func makeRequest(
         items: [ApplePayItem] = [],
         total: ApplePayItem,
@@ -30,6 +30,9 @@ public struct ApplePayRequestBuilder {
     ) throws -> PKPaymentRequest {
         try validateConfiguration()
         try validate(items: items, total: total)
+        guard shippingMethods.allSatisfy({ $0.amount.decimalValue.isFinite }) else {
+            throw ApplePayError.invalidPaymentSummary("配送金额必须是有效数字")
+        }
 
         let request = PKPaymentRequest()
         request.merchantIdentifier = configuration.merchantIdentifier
@@ -79,6 +82,9 @@ public struct ApplePayRequestBuilder {
         guard total.type == .final else {
             throw ApplePayError.invalidPaymentSummary("总金额必须是 final 类型")
         }
+        guard total.amount.isFinite, items.allSatisfy({ $0.amount.isFinite }) else {
+            throw ApplePayError.invalidPaymentSummary("支付金额必须是有效数字")
+        }
         guard total.amount >= 0 else {
             throw ApplePayError.invalidPaymentSummary("总金额不能小于 0")
         }
@@ -88,7 +94,7 @@ public struct ApplePayRequestBuilder {
     }
 
     private func isASCIILetterCode(_ value: String, length: Int) -> Bool {
-        let bytes = Array(value.utf8)
+        let bytes = value.utf8
         guard bytes.count == length else { return false }
         return bytes.allSatisfy { byte in
             (65...90).contains(byte) || (97...122).contains(byte)

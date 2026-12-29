@@ -1,5 +1,5 @@
 // swift-tools-version: 6.3
-// The swift-tools-version declares the minimum version of Swift required to build this package.
+// 构建本包至少需要 Swift 6.3。 Building this package requires Swift 6.3 or later.
 
 import PackageDescription
 

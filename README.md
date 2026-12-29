@@ -1,164 +1,125 @@
-![CryoPay — NATIVE APPLE PAY SDK](./assets/cover.svg)
+![CryoPay 中文封面](./assets/CryoPay-zh.svg)
+
+简体中文 · [English](./README.en.md)
 
 # CryoPay
 
-CryoPay 是一个面向 iOS 16+ 的轻量 Apple Pay Swift Package。它负责构建支付请求、检查设备能力、展示系统支付面板，并把支付令牌交给你的服务端授权逻辑。
-
-核心业务与视图组件分为三个独立模块：
-
-- `CryoPay`：配置、请求构建、能力检查和授权流程。
-- `CryoPaySwiftUI`：基于官方 `PayWithApplePayButton` 的可选 SwiftUI 按钮。
-- `CryoPayUIKit`：基于官方 `PKPaymentButton` 的可选 UIKit 按钮。
-
-只想使用自己的支付按钮时，仅引入 `CryoPay` 即可。
+用 Swift 构建 Apple Pay 请求、展示系统面板并处理授权。商户服务端或支付服务商负责扣款。
 
 ## 安装
 
-在 Xcode 中选择 **File → Add Package Dependencies…**，输入 [https://github.com/snoux/CryoPay.git](https://github.com/snoux/CryoPay.git)，选择从 `1.0.0` 开始的兼容版本。
+在 Xcode 的 **File → Add Package Dependencies…** 输入 `https://github.com/snoux/CryoPay.git`，选择 **Exact Version** → [1.0.0](https://github.com/snoux/CryoPay/releases/tag/1.0.0)。需要 Swift 工具链 6.3 或更高版本。
 
-如果使用 `Package.swift`，在 `dependencies` 中添加：
+- 添加 `CryoPay` 核心库，支持 iOS 16+ 和 macOS 11+。
+- iOS 按需添加 `CryoPaySwiftUI` 或 `CryoPayUIKit`。这两个模块只展示系统按钮并转发点击。
+
+**本地开发版尚未发布。** 取消与延迟回调隔离、重复授权保护和明细及配送费的 NaN 校验仅在本地修改中。要验证这些修复，请在 Xcode 中添加本地包。下方示例也适用于 1.0.0。
+
+## 先离线构建一次请求
+
+新建 macOS Command Line Tool，添加核心库，将默认 main.swift 改名为 Demo.swift 并替换全部内容。运行后控制台应输出 `USD 12`。这一步无需商户证书，不会弹出支付面板。
 
 ```swift
-.package(url: "https://github.com/snoux/CryoPay.git", from: "1.0.0")
+import CryoPay
+import PassKit
+
+@main
+struct Demo {
+    static func main() throws {
+        let builder = ApplePayRequestBuilder(configuration: .init(
+            merchantIdentifier: "merchant.com.example",
+            countryCode: "us", currencyCode: "usd", supportedNetworks: [.visa]
+        ))
+        let request = try builder.makeRequest(total: .init(label: "Bookshop", amount: 12))
+        print(request.currencyCode, request.paymentSummaryItems[0].amount)
+    }
+}
 ```
 
-为应用目标添加 `CryoPay`，需要官方支付按钮时再添加 `CryoPaySwiftUI` 或 `CryoPayUIKit`。
+## 在 iOS 应用里接入支付面板
 
-## 接入前准备
-
-1. 在 Apple Developer 后台创建 Merchant ID 和支付处理证书。
-2. 在 App Target 的 **Signing & Capabilities** 中添加 **Apple Pay**，勾选同一个 Merchant ID。
-3. 在支付服务商或自有服务端完成 Apple Pay 证书与令牌处理配置。
-
-> Apple Pay 返回的支付令牌必须发送到可信服务端或支付服务商处理。不要仅凭客户端回调发货，也不要把证书私钥放进 App。
-
-## 最简用法
-
-建议把 `ApplePayClient` 保存为页面或支付服务的强引用属性，直到支付流程结束。
+1. 按 [Apple Pay 设置指南](https://developer.apple.com/documentation/passkit/setting-up-apple-pay) 配置 Merchant ID 和支付处理证书。在应用的 **Signing & Capabilities → Apple Pay** 勾选同一个 ID。
+2. 将下面的 Checkout 放入应用，替换商户 ID、国家、币种和卡组织。使用 `Decimal` 金额，自行计算最终总额。示例中图书 15 美元，优惠 3 美元，应付 12 美元。
+3. 添加下方任一按钮并展示对应页面。设备和卡片可用时，点击会请求展示面板。示例授权始终失败，不上传令牌，面板可能允许重试。
 
 ```swift
-import Foundation
 import CryoPay
 import PassKit
 
 @MainActor
-final class CheckoutService {
-    private let applePay = ApplePayClient(
-        configuration: ApplePayConfiguration(
-            merchantIdentifier: "merchant.com.yourcompany.app",
-            countryCode: "CN",
-            currencyCode: "CNY",
-            supportedNetworks: [.chinaUnionPay, .visa, .masterCard],
-            merchantCapabilities: [.threeDSecure, .emv]
-        )
-    )
+final class Checkout {
+    let client = ApplePayClient(configuration: .init(
+        merchantIdentifier: "merchant.com.example",
+        countryCode: "US", currencyCode: "USD", supportedNetworks: [.visa]
+    ))
 
     func pay() {
-        applePay.present(
-            items: [
-                ApplePayItem(label: "高级会员", amount: 98),
-                ApplePayItem(label: "优惠", amount: -10)
-            ],
-            total: ApplePayItem(label: "示例", amount: 88),
-            applicationData: Data("order-1001".utf8),
-            authorizationHandler: { payment in
-                // 把 payment.token.paymentData 上传到你的服务端。
-                try await PaymentAPI.confirmApplePay(
-                    tokenData: payment.token.paymentData
-                )
-                return PKPaymentAuthorizationResult(status: .success, errors: [])
+        client.present(
+            items: [.init(label: "Book", amount: 15), .init(label: "Coupon", amount: -3)],
+            total: .init(label: "Bookshop", amount: 12),
+            authorizationHandler: { _ in
+                // 演示始终拒绝授权。
+                PKPaymentAuthorizationResult(status: .failure, errors: [])
             },
-            onSuccess: { payment in
-                print("支付完成：\(payment.token.transactionIdentifier)")
-            },
-            onFailure: { error in
-                // 取消、配置错误、设备不可用和授权失败都会进入这里。
-                print(error.localizedDescription)
-            }
+            onSuccess: { _ in print("Authorized") },
+            onFailure: { error in print(error) }
         )
     }
 }
 ```
 
-原有 `completion: (Result<PKPayment, ApplePayError>) -> Void` 接口仍然保留，方便需要统一结果流的项目继续使用。
-
-## 支付按钮
-
-CryoPay 不限制支付入口。无论使用哪种按钮，都只需在点击事件中调用上面的 `CheckoutService.pay()`。
+正式接入时将闭包参数改为 `payment`，把 `payment.token.paymentData` 和订单标识送到可信服务端。仅在服务端确认成功后返回 `.success`。服务端应按订单防止重复扣款，发货前核实订单状态。私钥留在服务端。
 
 ### SwiftUI
 
-SwiftUI 项目添加 `CryoPaySwiftUI` 产品，然后使用封装后的官方按钮：
+在应用窗口展示 `CheckoutView()`，用页面状态保留客户端。
 
 ```swift
 import CryoPaySwiftUI
-import PassKit
 import SwiftUI
 
-ApplePayButton(.buy, style: .black) {
-    checkoutService.pay()
+@MainActor
+struct CheckoutView: View {
+    @State private var checkout = Checkout()
+
+    var body: some View {
+        ApplePayButton(.buy, style: .black) { checkout.pay() }
+            .frame(height: 48)
+    }
 }
-.frame(height: 48)
 ```
 
 ### UIKit
 
-UIKit 项目添加 `CryoPayUIKit` 产品，然后使用封装后的官方按钮：
+展示 `CheckoutViewController()`，按钮会居中显示。
 
 ```swift
 import CryoPayUIKit
 import UIKit
 
 final class CheckoutViewController: UIViewController {
-    private let checkoutService = CheckoutService()
+    private let checkout = Checkout()
 
-    private lazy var applePayButton = ApplePayButtonView(
-        type: .buy,
-        style: .black,
-        cornerRadius: 8
-    ) { [weak self] in
-        self?.checkoutService.pay()
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let button = ApplePayButtonView { [weak self] in self?.checkout.pay() }
+        button.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(button)
+        NSLayoutConstraint.activate([
+            button.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            button.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            button.widthAnchor.constraint(equalToConstant: 200),
+            button.heightAnchor.constraint(equalToConstant: 48)
+        ])
     }
 }
 ```
 
-### 自定义支付入口
+## 排查付款问题
 
-已有按钮、订单列表或统一收银台也可以直接触发业务层：
+- **面板未出现**。检查 `client.availability()`。遇到 `.applePayUnavailable` 时提供其他支付方式，遇到 `.supportedCardUnavailable` 时核对 Wallet 卡片和商户支持的卡组织。若收到 `.presentationFailed`，检查签名和商户权限。
+- **请求被拒绝**。遇到 `.invalidConfiguration` 时检查商户 ID、两字母地区和三字母币种。遇到 `.invalidPaymentSummary` 时检查空标签、无效金额和负总额。折扣可以为负，总计必须是 `.final`。传入自定义 `present(request:…)` 前请自行校验请求。
+- **重复点击**。为同一订单保留同一个客户端直到回调结束，使用 `isPaymentInProgress` 防止重复提交。已有付款时会收到 `.paymentInProgress`。
+- **授权失败或取消**。授权处理器可能因重试被多次调用。最终结果通过 `onSuccess` 或 `onFailure` 返回。使用抛错重载时，同步检查失败会直接抛错，展示失败通过 `completion` 返回。调用 `client.cancel()` 关闭面板无法撤销已提交的扣款。遇到 `.cancelled`、超时或 `.authorizationFailed` 时先向服务端查询订单，再决定是否重试。
 
-```swift
-import CryoPay
-
-Button("确认支付") {
-    checkoutService.pay()
-}
-```
-
-如果按钮明确用于 Apple Pay，应遵循 Apple Pay 按钮的品牌与界面规范；自定义入口不会改变 CryoPay 的支付处理方式。
-
-## 可用性检查
-
-```swift
-switch applePay.availability() {
-case .available:
-    // 展示 Apple Pay 按钮
-case .supportedCardUnavailable:
-    // 可提示用户先在 Wallet 中添加受支持的银行卡
-case .applePayUnavailable:
-    // 隐藏 Apple Pay 入口或提供其他支付方式
-}
-```
-
-## 高级请求
-
-周期付款、延迟付款或需要进一步修改 `PKPaymentRequest` 时，可先调用 `makeRequest`，设置 PassKit 的高级字段后，再通过 `present(request:authorizationHandler:completion:)` 展示。
-
-## 测试说明
-
-支付面板与真实扣款必须在支持 Apple Pay 的设备、正确签名的 App、沙盒测试卡及可用的支付服务端环境中验证。单元测试和模拟器构建只能验证请求构建及编译正确性，不能证明真实支付链路成功。
-
-## Apple 官方资料
-
-- [设置 Apple Pay](https://developer.apple.com/documentation/passkit/setting-up-apple-pay)
-- [在 App 中提供 Apple Pay](https://developer.apple.com/documentation/passkit/offering-apple-pay-in-your-app)
-- [支付令牌格式](https://developer.apple.com/documentation/passkit/payment-token-format-reference)
+运行 `swift test` 可检查本地模拟流程。完整验证还需使用正确签名的应用、支持 Apple Pay 的设备、沙盒测试卡和测试服务端。

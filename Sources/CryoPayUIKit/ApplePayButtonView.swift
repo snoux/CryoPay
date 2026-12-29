@@ -3,37 +3,33 @@ import CryoPay
 import PassKit
 import UIKit
 
-/// UIKit 使用的 Apple Pay 官方样式按钮视图。
-///
-/// 内部使用系统 `PKPaymentButton`，仅负责按钮展示与点击转发，不会自动创建或执行支付。
+/// 包装 PKPaymentButton，仅转发点击。 Wraps PKPaymentButton without initiating payment.
 @MainActor
 public final class ApplePayButtonView: UIView {
-    /// 内部的系统 Apple Pay 按钮。
-    ///
-    /// 可通过此属性继续配置 UIKit 提供的按钮能力。
+    /// 供宿主配置的系统按钮。 Underlying system button for further customization.
     public let paymentButton: PKPaymentButton
 
-    /// 用户点击按钮时执行的操作，通常在这里调用 `ApplePayClient`。
+    /// 点击时调用，设为 nil 可停止转发。 Tap handler, or nil to disable forwarding.
     public var action: (@MainActor () -> Void)?
 
-    /// 按钮是否可以响应点击。
+    /// 读写内部按钮的启用状态。 Enables or disables the underlying control.
     public var isEnabled: Bool {
         get { paymentButton.isEnabled }
         set { paymentButton.isEnabled = newValue }
     }
 
-    /// 按钮圆角半径。
+    /// 系统按钮圆角半径，单位为点。 System button corner radius in points.
     public var cornerRadius: CGFloat {
         get { paymentButton.cornerRadius }
         set { paymentButton.cornerRadius = newValue }
     }
 
-    /// 创建 UIKit Apple Pay 按钮视图。
+    /// 创建 UIKit 支付入口。 Creates a UIKit payment button.
     /// - Parameters:
-    ///   - type: 官方按钮用途样式，默认使用 `.buy`。
-    ///   - style: 官方按钮外观，默认使用 `.black`。
-    ///   - cornerRadius: 按钮圆角半径，默认是 8 点。
-    ///   - action: 用户点击按钮时执行的操作。
+    ///   - type: 按钮用途，默认 .buy。 Button purpose, defaulting to .buy.
+    ///   - style: 外观，默认黑色。 Button appearance, black by default.
+    ///   - cornerRadius: 圆角半径，默认 8 点。 Corner radius, defaulting to 8 points.
+    ///   - action: 可选的主线程点击回调。 Optional main-actor tap handler.
     public init(
         type: PKPaymentButtonType = .buy,
         style: PKPaymentButtonStyle = .black,
@@ -49,9 +45,9 @@ public final class ApplePayButtonView: UIView {
         configure(cornerRadius: cornerRadius)
     }
 
-    /// 从 Storyboard 或 XIB 创建按钮视图。
-    ///
-    /// 解码时使用 `.buy`、`.black` 和 8 点圆角；可在解码后继续修改公开属性。
+    /// 从归档恢复，使用黑色购买按钮和 8 点圆角。 Decodes a black buy button with an 8-point radius.
+    /// - Parameter coder: Storyboard 或 XIB 解码器。 Storyboard or XIB decoder.
+    /// - Returns: 解码失败时为 nil。 A view, or nil if decoding fails.
     public required init?(coder: NSCoder) {
         paymentButton = PKPaymentButton(
             paymentButtonType: .buy,
@@ -61,7 +57,7 @@ public final class ApplePayButtonView: UIView {
         configure(cornerRadius: 8)
     }
 
-    /// 返回系统 Apple Pay 按钮建议的固有尺寸。
+    /// 转发系统按钮的固有尺寸。 Intrinsic size supplied by the system button.
     public override var intrinsicContentSize: CGSize {
         paymentButton.intrinsicContentSize
     }

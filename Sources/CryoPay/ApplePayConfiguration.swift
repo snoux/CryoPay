@@ -1,42 +1,42 @@
 import Foundation
 import PassKit
 
-/// Apple Pay 商户与支付能力配置。
+/// 商户身份及接受的付款方式。 Merchant identity and accepted payment methods.
 public struct ApplePayConfiguration {
-    /// Apple Developer 后台创建并写入 App entitlement 的 Merchant ID。
+    /// 与应用 Apple Pay 权限一致的商户标识。 Merchant ID registered in the app entitlement.
     public let merchantIdentifier: String
 
-    /// 商户所在国家或地区的两位 ISO 3166-1 代码，例如 `CN`。
+    /// 商户所在国家或地区的 ISO 3166-1 两字母代码。 Two-letter ISO 3166-1 merchant country code.
     public let countryCode: String
 
-    /// 订单使用的三位 ISO 4217 货币代码，例如 `CNY`。
+    /// 订单的 ISO 4217 三字母货币代码。 Three-letter ISO 4217 order currency.
     public let currencyCode: String
 
-    /// 商户及支付服务商支持的银行卡网络。
+    /// 商户与支付服务商共同接受的卡组织。 Card networks accepted by both merchant and processor.
     public let supportedNetworks: [PKPaymentNetwork]
 
-    /// 商户支持的支付处理能力；至少包含 `.threeDSecure` 或 `.emv`。
+    /// 支付协议与卡类型限制。 Supported payment protocols and card restrictions.
     public let merchantCapabilities: PKMerchantCapability
 
-    /// 支付时要求用户提供的账单联系人字段。
+    /// 付款时必填的账单字段。 Billing fields required at checkout.
     public let requiredBillingContactFields: Set<PKContactField>
 
-    /// 支付时要求用户提供的收货联系人字段。
+    /// 付款时必填的收货字段。 Shipping fields required at checkout.
     public let requiredShippingContactFields: Set<PKContactField>
 
-    /// 可用于付款的发卡国家或地区。空集合表示不限制。
+    /// 发卡地区限制，空集合表示不限。 Card issuer countries, unrestricted when empty.
     public let supportedCountries: Set<String>
 
-    /// 创建 Apple Pay 配置。
+    /// 保存商户设置，构建请求时校验。 Stores settings for validation at request creation.
     /// - Parameters:
-    ///   - merchantIdentifier: Apple Developer 中配置的 Merchant ID。
-    ///   - countryCode: 两位国家或地区代码，例如 `CN`。
-    ///   - currencyCode: 三位货币代码，例如 `CNY`。
-    ///   - supportedNetworks: 商户支持的银行卡网络。
-    ///   - merchantCapabilities: 支付处理能力，默认支持 3-D Secure；银联通常还需 `.emv`。
-    ///   - requiredBillingContactFields: 必填账单联系人字段。
-    ///   - requiredShippingContactFields: 必填收货联系人字段。
-    ///   - supportedCountries: 允许的发卡国家或地区；默认不限制。
+    ///   - merchantIdentifier: 应用签名中允许的 Merchant ID。 Merchant ID enabled for the signed app.
+    ///   - countryCode: 两字母商户地区，如 CN。 Two-letter merchant country, such as CN.
+    ///   - currencyCode: 三字母订单币种，如 CNY。 Three-letter order currency, such as CNY.
+    ///   - supportedNetworks: 至少一个支持的卡组织。 At least one accepted network.
+    ///   - merchantCapabilities: 至少包含 .threeDSecure 或 .emv。 Include .threeDSecure (default) or .emv.
+    ///   - requiredBillingContactFields: 需向用户索取的账单信息。 Billing details to collect.
+    ///   - requiredShippingContactFields: 配送所需的联系信息。 Contact details needed for delivery.
+    ///   - supportedCountries: 两字母发卡地区代码，默认不限。 Two-letter issuer country codes, unrestricted by default.
     public init(
         merchantIdentifier: String,
         countryCode: String,

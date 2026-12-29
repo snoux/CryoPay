@@ -1,31 +1,31 @@
 import Foundation
 import PassKit
 
-/// Apple Pay 支付面板中展示的一条金额明细。
+/// 面板中的金额行，可作明细或总计。 A line item or total on the payment sheet.
 public struct ApplePayItem: Equatable, Sendable {
-    /// 金额状态。
+    /// 控制面板如何显示金额。 Controls how the sheet displays an amount.
     public enum AmountType: Equatable, Sendable {
-        /// 金额已经确定。
+        /// 金额已确定，总计必须使用此值。 Known amount, required for the total.
         case final
 
-        /// 金额仍可能变化，例如按实际重量结算的商品。
+        /// 金额待定，例如按重量结算。 Amount to be determined, for example by weight.
         case pending
     }
 
-    /// 明细名称，例如“商品金额”或“运费”。
+    /// 用户看到的项目或商户名。 Item or merchant name shown on the sheet.
     public let label: String
 
-    /// 明细金额；折扣可使用负数。
+    /// 以订单货币计价，折扣可为负。 Amount in order currency, negative for discounts.
     public let amount: Decimal
 
-    /// 金额是否已经确定。
+    /// 指示金额是否已确定。 Indicates whether the amount is final.
     public let type: AmountType
 
-    /// 创建支付金额明细。
+    /// 创建一行，构建请求时校验。 Creates a row validated at request creation.
     /// - Parameters:
-    ///   - label: 展示给用户的名称。
-    ///   - amount: 十进制金额，避免使用浮点数造成精度误差。
-    ///   - type: 金额状态，默认是已确定。
+    ///   - label: 非空的显示名称。 Nonblank display name.
+    ///   - amount: 订单币种的十进制金额。 Decimal amount in the order currency.
+    ///   - type: 默认金额已确定。 Defaults to a final amount.
     public init(label: String, amount: Decimal, type: AmountType = .final) {
         self.label = label
         self.amount = amount

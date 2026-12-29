@@ -8,12 +8,12 @@ Build Apple Pay requests, present the system sheet and handle authorization in S
 
 ## Install
 
-In Xcode, choose **File → Add Package Dependencies…**, enter `https://github.com/snoux/CryoPay.git` and select **Exact Version** → [1.0.0](https://github.com/snoux/CryoPay/releases/tag/1.0.0). Use Swift tools 6.3 or later.
+In Xcode, choose **File → Add Package Dependencies…**, enter `https://github.com/snoux/CryoPay.git` and select **Exact Version** → [1.0.1](https://github.com/snoux/CryoPay/releases/tag/1.0.1). Use Swift tools 6.3 or later.
 
 - Add `CryoPay` for the core API on iOS 16+ or macOS 11+.
 - On iOS, optionally add `CryoPaySwiftUI` or `CryoPayUIKit`. Both display native buttons and forward taps.
 
-**Unreleased local changes** isolate cancellation and late callbacks, guard against overlapping authorizations and reject NaN line items and shipping prices. Add the local package in Xcode to try these fixes. The examples also work with 1.0.0.
+**Fixes in 1.0.1** Late callbacks after cancellation or dismissal cannot affect the next payment. Concurrent authorization attempts for the same payment are blocked. Line items, totals and shipping prices reject `NaN`.
 
 ## Build a request offline
 

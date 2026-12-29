@@ -8,12 +8,12 @@
 
 ## 安装
 
-在 Xcode 的 **File → Add Package Dependencies…** 输入 `https://github.com/snoux/CryoPay.git`，选择 **Exact Version** → [1.0.0](https://github.com/snoux/CryoPay/releases/tag/1.0.0)。需要 Swift 工具链 6.3 或更高版本。
+在 Xcode 的 **File → Add Package Dependencies…** 输入 `https://github.com/snoux/CryoPay.git`，选择 **Exact Version** → [1.0.1](https://github.com/snoux/CryoPay/releases/tag/1.0.1)。需要 Swift 工具链 6.3 或更高版本。
 
 - 添加 `CryoPay` 核心库，支持 iOS 16+ 和 macOS 11+。
 - iOS 按需添加 `CryoPaySwiftUI` 或 `CryoPayUIKit`。这两个模块只展示系统按钮并转发点击。
 
-**本地开发版尚未发布。** 取消与延迟回调隔离、重复授权保护和明细及配送费的 NaN 校验仅在本地修改中。要验证这些修复，请在 Xcode 中添加本地包。下方示例也适用于 1.0.0。
+**1.0.1 修复** 取消或关闭支付面板后，上一笔支付的延迟回调不会影响下一笔支付。同一笔支付授权进行中会拦截重复授权。商品明细、总额和配送费均拒绝 `NaN`。
 
 ## 先离线构建一次请求
 
